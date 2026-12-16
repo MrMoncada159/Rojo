@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0d0205" />
+  <title>El Hilo Rojo del Destino — Flor Angelina</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Great Vibes, Alex Brush e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=Great+Vibes&family=Inter:wght@300;400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fondo cinematográfico con respiración reactiva al audio -->
+  <div id="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow" id="ambient-glow"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Canvas principal Retina (Bokeh + Hilo Rojo Verlet + Partículas Caligráficas) -->
+  <canvas id="fate-canvas"></canvas>
+
+  <!-- Barra superior minimalista: estado / botón de sonido -->
+  <header class="top-bar" id="top-bar">
+    <div class="brand-whisper" id="top-dedication">El Hilo Rojo</div>
+    <button
+      type="button"
+      id="audio-toggle"
+      class="audio-btn is-hidden"
+      aria-label="Silenciar o activar música"
+      title="Sonido"
+    >
+      <span class="eq-bars" id="eq-bars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <svg class="mute-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Pantalla 0: Desbloqueo sutil de AudioContext para Safari iOS -->
+  <section id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Bienvenida">
+    <div class="intro-card">
+      <div class="knot-emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 44" fill="none">
+          <path
+            class="knot-path"
+            d="M4 22 C 26 22, 34 6, 48 6 C 61 6, 59 38, 72 38 C 86 38, 94 22, 116 22"
+            stroke="url(#threadGrad)"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <defs>
+            <linearGradient id="threadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7f091e" stop-opacity="0.2" />
+              <stop offset="30%" stop-color="#ff2348" />
+              <stop offset="50%" stop-color="#ffd1dc" />
+              <stop offset="70%" stop-color="#ff2348" />
+              <stop offset="100%" stop-color="#7f091e" stop-opacity="0.2" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <p class="intro-eyebrow">UNA HISTORIA ESCRITA EN EL TIEMPO</p>
+      <h1 class="intro-title">El Hilo Rojo del Destino</h1>
+      <p class="intro-for" id="intro-recipient">Para Flor Angelina</p>
+
+      <button type="button" id="start-btn" class="start-btn">
+        <span class="sound-wave-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </span>
+        <span id="start-btn-label">Toca para comenzar</span>
+      </button>
+
+      <p class="intro-subhint">Activa el sonido para vivir la experiencia completa</p>
+    </div>
+  </section>
+
+  <!-- Capa narrativa para Escenas 1 y 2 (frases superiores e instrucciones inferiores) -->
+  <div id="narrative-layer" class="narrative-layer is-hidden" aria-live="polite">
+    <div class="phrase-wrap">
+      <p id="narrative-phrase" class="narrative-phrase"></p>
+    </div>
+
+    <div class="hint-wrap" id="hint-wrap">
+      <span class="hint-gesture" id="hint-gesture" aria-hidden="true"></span>
+      <p id="interaction-hint" class="interaction-hint"></p>
+    </div>
+  </div>
+
+  <!-- Escena 3 y 4: El Pergamino, el Lazo de Seda Rojo, La Carta y el Recuerdo en Video -->
+  <section id="scroll-stage" class="scroll-stage is-hidden" aria-label="Carta en pergamino">
+    <div class="parchment-wrapper" id="parchment-wrapper">
+      <!-- Rodillo superior del pergamino -->
+      <div class="scroll-roller scroll-roller-top" aria-hidden="true">
+        <div class="roller-cap roller-cap-left"></div>
+        <div class="roller-cylinder"></div>
+        <div class="roller-cap roller-cap-right"></div>
+      </div>
+
+      <!-- Cuerpo del pergamino (cerrado en Escena 3, desenrollado en Escena 4) -->
+      <div class="parchment-body" id="parchment-body">
+        <!-- Textura interna y bordes de papel fino envejecido -->
+        <div class="parchment-scroll-content" id="parchment-scroll-content">
+          <div class="letter-ornament-top" aria-hidden="true">
+            <span></span><i>✦</i><span></span>
+          </div>
+
+          <h2 class="letter-title" id="letter-title">Para mi señorita</h2>
+          <p class="letter-recipient-sub" id="letter-recipient-sub">Flor Angelina</p>
+
+          <div class="letter-divider" aria-hidden="true"></div>
+
+          <!-- Contenedor donde las palabras aparecen con efecto tinta suave -->
+          <div class="letter-paragraphs" id="letter-paragraphs"></div>
+
+          <!-- Recuerdo especial en video integrado oportunamente al culminar la carta -->
+          <figure class="memory-keepsake" id="memory-keepsake" aria-label="Nuestro recuerdo">
+            <div class="memory-thread-connector" aria-hidden="true">
+              <svg viewBox="0 0 220 34" fill="none">
+                <path
+                  class="connector-line"
+                  d="M10 17 Q 65 4, 110 17 T 210 17"
+                  stroke="#b91c3c"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+
+            <div class="polaroid-card">
+              <span class="thread-pin" aria-hidden="true"></span>
+              <div class="memory-viewport" id="memory-viewport">
+                <video
+                  id="memory-video"
+                  muted
+                  loop
+                  playsinline
+                  webkit-playsinline
+                  preload="auto"
+                ></video>
+                <div class="memory-film-gloss" aria-hidden="true"></div>
+              </div>
+              <figcaption class="memory-caption" id="memory-caption">
+                Al final del hilo, siempre tu sonrisa
+              </figcaption>
+            </div>
+          </figure>
+
+          <!-- Sello final con corazón trazado en hilo rojo y botón discreto de repetición -->
+          <footer class="letter-footer" id="letter-footer">
+            <div class="heart-seal" aria-hidden="true">
+              <svg viewBox="0 0 120 56" fill="none">
+                <path
+                  class="heart-thread-path"
+                  d="M6 34 C 24 34, 38 34, 48 26 C 52 22, 52 14, 56 12 C 60 10, 60 17, 60 19 C 60 17, 60 10, 64 12 C 68 14, 68 22, 72 26 C 82 34, 96 34, 114 34"
+                  stroke="#b91c3c"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+                <path
+                  class="mini-heart"
+                  d="M60 45 C60 45 48 36 48 28.5 C48 24.5 51.2 22 54.5 22 C57 22 59 23.6 60 25.5 C61 23.6 63 22 65.5 22 C68.8 22 72 24.5 72 28.5 C72 36 60 45 60 45 Z"
+                  fill="#b91c3c"
+                />
+              </svg>
+            </div>
+            <p class="letter-signoff" id="letter-signoff">Con amor eterno</p>
+            <button type="button" id="replay-btn" class="replay-btn">
+              <span aria-hidden="true">↺</span>
+              <span id="replay-btn-label">Volver a vivir la experiencia</span>
+            </button>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Rodillo inferior del pergamino -->
+      <div class="scroll-roller scroll-roller-bottom" aria-hidden="true">
+        <div class="roller-cap roller-cap-left"></div>
+        <div class="roller-cylinder"></div>
+        <div class="roller-cap roller-cap-right"></div>
+      </div>
+
+      <!-- Lazo de seda rojo interactivo que envuelve el pergamino cerrado (Escena 3) -->
+      <div class="silk-ribbon-assembly" id="silk-ribbon-assembly" role="button" tabindex="0" aria-label="Jala el hilo para abrir la carta">
+        <div class="ribbon-band" aria-hidden="true"></div>
+        <svg class="ribbon-bow-svg" id="ribbon-bow-svg" viewBox="0 0 260 240" fill="none">
+          <defs>
+            <linearGradient id="silkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff3b5c" />
+              <stop offset="48%" stop-color="#c8102e" />
+              <stop offset="100%" stop-color="#6e0518" />
+            </linearGradient>
+            <linearGradient id="silkHighlight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff9ebb" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="#ff2348" stop-opacity="0.0" />
+            </linearGradient>
+            <filter id="ribbonShadow" x="-20%" y="-20%" width="140%" height="150%">
+              <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#140104" flood-opacity="0.65" />
+            </filter>
+          </defs>
+
+          <g filter="url(#ribbonShadow)" id="bow-loops-group">
+            <!-- Lazo izquierdo -->
+            <path
+              class="bow-loop bow-loop-left"
+              d="M130 84 C 95 44, 46 48, 52 84 C 57 115, 102 104, 130 88 Z"
+              fill="url(#silkGrad)"
+              stroke="#ff6b86"
+              stroke-width="0.9"
+            />
+            <!-- Lazo derecho -->
+            <path
+              class="bow-loop bow-loop-right"
+              d="M130 84 C 165 44, 214 48, 208 84 C 203 115, 158 104, 130 88 Z"
+              fill="url(#silkGrad)"
+              stroke="#ff6b86"
+              stroke-width="0.9"
+            />
+            <!-- Cinta secundaria decorativa -->
+            <path
+              class="ribbon-tail-left"
+              d="M126 90 C 110 116, 92 138, 76 158"
+              stroke="url(#silkGrad)"
+              stroke-width="8"
+              stroke-linecap="round"
+            />
+            <!-- Hebra principal que el usuario jala -->
+            <path
+              id="pull-tail-path"
+              class="ribbon-tail-pull"
+              d="M134 90 C 145 124, 152 162, 146 212"
+              stroke="url(#silkGrad)"
+              stroke-width="8.5"
+              stroke-linecap="round"
+            />
+            <path
+              id="pull-tail-sheen"
+              d="M134 90 C 145 124, 152 162, 146 212"
+              stroke="url(#silkHighlight)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <!-- Nudo central de seda -->
+            <rect
+              class="bow-knot"
+              x="117"
+              y="73"
+              width="26"
+              height="22"
+              rx="8"
+              fill="url(#silkGrad)"
+              stroke="#ff8da3"
+              stroke-width="1"
+            />
+          </g>
+        </svg>
+
+        <!-- Indicador táctil "Jala el hilo" -->
+        <div class="ribbon-pull-prompt" id="ribbon-pull-prompt">
+          <span class="pull-arrow" aria-hidden="true">↓</span>
+          <span id="scroll-pull-text">Jala el hilo</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filamento sutil de progreso sincronizado con la duración total de la canción -->
+  <div class="song-filament-track" id="song-filament-track" aria-hidden="true">
+    <div class="song-filament-fill" id="song-filament-fill"></div>
+  </div>
+
+  <!-- Reproductor de audio oculto -->
+  <audio id="bg-audio" preload="auto" playsinline webkit-playsinline></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
